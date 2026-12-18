@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EbuLord Global - Pay with Pi</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://sdk.minepi.com 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://socialchain.app https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com; img-src 'self' data: https:; frame-ancestors 'self' https://*.pinet.com https://*.minepi.com;">
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+body{font-family:Arial,sans-serif;text-align:center;padding:16px;background:#f8f5ff}
+.card{max-width:500px;margin:auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.btn{background:#7b2ff7;color:#fff;border:0;padding:14px 20px;border-radius:12px;font-size:16px;margin:6px;cursor:pointer;width:90%}
+.item{border:1px solid #eee;border-radius:12px;padding:12px;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>EbuLord Global</h1>
+<p>Fashion, Gadgets, Food, Marketplace, Logistics & Pi Community.<br><b>Elegance. Excellence. Elevation.</b></p>
+<p id="userLine">Not signed in</p>
+<button class="btn" id="loginBtn">Login with Pi</button>
+<p id="status"></p>
+<div class="item"><h3>👕 Fashion - 5 Pi</h3><button class="btn" onclick="payPi(5,'Fashion')">Buy with Pi</button></div>
+<div class="item"><h3>📱 Gadget - 10 Pi</h3><button class="btn" onclick="payPi(10,'Gadget')">Buy with Pi</button></div>
+<div class="item"><h3>🍔 Food - 2 Pi</h3><button class="btn" onclick="payPi(2,'Food')">Buy with Pi</button></div>
+<p>Pi Login & Pi Payment Only<br>Testnet Trial Available</p>
+</div>
+<script>
+let piSessionToken=null, piUser=null;
+async function onIncompletePaymentFound(p){console.log(p)}
+async function loginWithPi(){
+  const s=document.getElementById('status');
+  try{
+    if(!window.Pi){s.textContent='Open in Pi Browser';return}
+    await window.Pi.init({version:"2.0"});
+    const auth=await window.Pi.authenticate(["username"],onIncompletePaymentFound);
+    s.textContent='Verifying...';
+    const r=await fetch('https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com/pi/auth/v1/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:auth.accessToken})});
+    const d=await r.json(); piSessionToken=d.sessionToken; piUser=d.user;
+    document.getElementById('userLine').textContent='Welcome, @'+piUser.username;
+    s.textContent='Verified as @'+piUser.username;
+  }catch(e){s.textContent='Login failed: '+e.message}
+}
+async function payPi(amount,product){
+  if(!piUser){alert('Please Login with Pi first');loginWithPi();return}
+  alert('Testnet Trial: '+product+' - '+amount+' Pi\nPayment flow ready for @'+piUser.username);
+}
+document.getElementById('loginBtn').addEventListener('click',loginWithPi);
+window.addEventListener('load',async()=>{try{if(window.Pi)await window.Pi.init({version:"2.0"})}catch(e){}});
+</script>
+</body>
+</html>
